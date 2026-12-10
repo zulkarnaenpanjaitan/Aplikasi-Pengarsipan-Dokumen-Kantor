@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arsipku - Arsip Kantor</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { background: #eef2f7; color: #333; }
+  header { background: #2563eb; color: white; padding: 20px; text-align: center; }
+  .wrap { max-width: 900px; margin: auto; padding: 20px; }
+  .sapa, .box, .kartu { background: white; padding: 20px; border-radius: 10px; }
+  .sapa { margin-bottom: 20px; border-left: 6px solid #2563eb; }
+  .kartu-box { display: flex; gap: 15px; margin-bottom: 20px; }
+  .kartu { flex: 1; text-align: center; }
+  .kartu h2 { color: #2563eb; }
+  .box { margin-bottom: 20px; }
+  .box h3 { margin-bottom: 15px; }
+  input, select { width: 100%; padding: 10px; margin-bottom: 10px;
+                  border: 1px solid #ccc; border-radius: 6px; }
+  button { background: #2563eb; color: white; border: none; padding: 10px 20px;
+           border-radius: 6px; cursor: pointer; }
+  .hapus { background: #dc2626; padding: 6px 10px; }
+  .tabel { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+  th { background: #2563eb; color: white; }
+  footer { text-align: center; padding: 15px; color: #777; }
+  @media (max-width: 600px) { .kartu-box { flex-direction: column; } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>📁</h1>
+    <p>Aplikasi Pengarsipan Dokumen Kantor</p>
+  </header>
+
+  <div class="wrap">
+    <div class="sapa">
+      <h2>Halo, Ibnu! 👋</h2>
+      <p>Selamat datang di aplikasi buatanmu. Yuk rapikan arsip hari ini!</p>
+    </div>
+
+    <div class="kartu-box">
+      <div class="kartu"><h2 id="total">0</h2><p>Total Arsip</p></div>
+      <div class="kartu"><h2 id="masuk">0</h2><p>Surat Masuk</p></div>
+      <div class="kartu"><h2 id="keluar">0</h2><p>Surat Keluar</p></div>
+    </div>
+
+    <div class="box">
+      <h3>Tambah Arsip</h3>
+      <input type="text" id="nama" placeholder="Nama dokumen">
+      <select id="jenis">
+        <option>Surat Masuk</option>
+        <option>Surat Keluar</option>
+        <option>Laporan</option>
+      </select>
+      <input type="date" id="tanggal">
+      <button onclick="simpan()">Simpan</button>
+    </div>
+
+    <div class="box">
+      <h3>Daftar Arsip</h3>
+      <input type="text" id="cari" placeholder="Cari dokumen..." oninput="tampil()">
+      <div class="tabel">
+        <table>
+          <thead><tr><th>No</th><th>Nama</th><th>Jenis</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+          <tbody id="isi"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2026 Simpanin — Dibuat oleh Ibnu</footer>
+
+<script>
+  let arsip = JSON.parse(localStorage.getItem("arsip")) || [];
+
+  function simpan() {
+    const nama = document.getElementById("nama").value;
+    const jenis = document.getElementById("jenis").value;
+    const tanggal = document.getElementById("tanggal").value;
+    if (nama === "" || tanggal === "") { alert("Isi nama dan tanggal dulu ya!"); return; }
+    arsip.push({ nama, jenis, tanggal });
+    localStorage.setItem("arsip", JSON.stringify(arsip));
+    document.getElementById("nama").value = "";
+    tampil();
+  }
+
+  function hapus(i) {
+    if (confirm("Hapus arsip ini?")) {
+      arsip.splice(i, 1);
+      localStorage.setItem("arsip", JSON.stringify(arsip));
+      tampil();
+    }
+  }
+
+  function tampil() {
+    const cari = document.getElementById("cari").value.toLowerCase();
+    let baris = "";
+    arsip.forEach((a, i) => {
+      if (a.nama.toLowerCase().includes(cari)) {
+        baris += `<tr><td>${i + 1}</td><td>${a.nama}</td><td>${a.jenis}</td>
+                  <td>${a.tanggal}</td>
+                  <td><button class="hapus" onclick="hapus(${i})">Hapus</button></td></tr>`;
+      }
+    });
+    document.getElementById("isi").innerHTML = baris || "<tr><td colspan='5'>Belum ada arsip</td></tr>";
+    document.getElementById("total").innerText = arsip.length;
+    document.getElementById("masuk").innerText = arsip.filter(a => a.jenis === "Surat Masuk").length;
+    document.getElementById("keluar").innerText = arsip.filter(a => a.jenis === "Surat Keluar").length;
+  }
+
+  tampil();
+</script>
+</body>
+</html>
